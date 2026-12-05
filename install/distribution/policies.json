@@ -1,0 +1,90 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "DisableFeedbackCommands": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "GenerativeAI": {
+      "Enabled": false
+    },
+    "FirefoxHome": {
+      "Search": false,
+      "TopSites": false,
+      "SponsoredTopSites": false,
+      "Highlights": false,
+      "Pocket": false,
+      "SponsoredPocket": false,
+      "Snippets": false
+    },
+    "ExtensionSettings": {
+      "uBlock0@raymondhill.net": {
+        "installation_mode": "force_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
+      }
+    },
+    "3rdparty": {
+      "Extensions": {
+        "uBlock0@raymondhill.net": {
+          "toAdd": {
+            "selectedFilterLists": [
+              "easylist-cookies",
+              "ublock-annoyances"
+            ]
+          }
+        }
+      }
+    },
+    "Preferences": {
+      "toolkit.legacyUserProfileCustomizations.stylesheets": {
+        "Value": true,
+        "Status": "default"
+      },
+      "sidebar.verticalTabs": {
+        "Value": true,
+        "Status": "default"
+      },
+      "browser.uidensity": {
+        "Value": 1,
+        "Status": "default"
+      },
+      "browser.startup.page": {
+        "Value": 3,
+        "Status": "default"
+      },
+      "browser.ctrlTab.sortByRecentlyUsed": {
+        "Value": true,
+        "Status": "default"
+      },
+      "dom.security.https_only_mode": {
+        "Value": true,
+        "Status": "default"
+      },
+      "privacy.query_stripping.enabled": {
+        "Value": true,
+        "Status": "default"
+      },
+      "privacy.bounceTrackingProtection.mode": {
+        "Value": 1,
+        "Status": "default"
+      },
+      "media.videocontrols.picture-in-picture.enable-when-switching-tabs.enabled": {
+        "Value": true,
+        "Status": "default"
+      },
+      "browser.urlbar.trimHttps": {
+        "Value": true,
+        "Status": "default"
+      },
+      "browser.newtabpage.activity-stream.showWeather": {
+        "Value": false,
+        "Status": "default"
+      },
+      "browser.newtabpage.activity-stream.feeds.weatherfeed": {
+        "Value": false,
+        "Status": "default"
+      }
+    }
+  }
+}

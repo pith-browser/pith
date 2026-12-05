@@ -1,0 +1,10 @@
+@-moz-document url-prefix("chrome://browser/content/browser.xhtml") {
+  .tabbrowser-tab[pending="true"] {
+    opacity: 0.65;
+  }
+
+  :root:-moz-window-inactive #navigator-toolbox,
+  :root:-moz-window-inactive #sidebar-box {
+    opacity: 0.85;
+  }
+}

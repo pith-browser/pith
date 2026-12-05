@@ -1,0 +1,30 @@
+{
+  inputs.nixpkgs.url = "nixpkgs";
+  outputs = { nixpkgs, ... }:
+    let
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
+      desktop = pkgs.makeDesktopItem {
+        name = "pith";
+        desktopName = "Pith";
+        exec = "pith %U";
+        icon = "firefox";
+        startupWMClass = "pith";
+        categories = [ "Network" "WebBrowser" ];
+      };
+      ff = pkgs.wrapFirefox pkgs.firefox-unwrapped {
+        wmClass = "pith";
+        extraAutoConfig = ''pref("general.config.sandbox_enabled", false);'';
+        extraPolicies = (builtins.fromJSON (builtins.readFile ./install/distribution/policies.json)).policies;
+        extraPrefs = builtins.readFile ./install/pith.cfg;
+      };
+    in {
+      packages.${system}.default = ff.overrideAttrs (old: {
+        buildCommand = old.buildCommand + ''
+          ln -s ${./src} $out/lib/firefox/pith
+          ln -s $out/bin/firefox $out/bin/pith
+          cp ${desktop}/share/applications/pith.desktop $out/share/applications/
+        '';
+      });
+    };
+}
