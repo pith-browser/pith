@@ -8,7 +8,7 @@
         name = "pith";
         desktopName = "Pith";
         exec = "pith %U";
-        icon = "firefox";
+        icon = "pith";
         startupWMClass = "pith";
         categories = [ "Network" "WebBrowser" ];
       };
@@ -24,6 +24,7 @@
           ln -s ${./src} $out/lib/firefox/pith
           ln -s $out/bin/firefox $out/bin/pith
           cp ${desktop}/share/applications/pith.desktop $out/share/applications/
+          install -Dm644 ${./src/logo.svg} $out/share/icons/hicolor/scalable/apps/pith.svg
         '';
       });
     };

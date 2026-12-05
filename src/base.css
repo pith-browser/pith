@@ -7,4 +7,23 @@
   :root:-moz-window-inactive #sidebar-box {
     opacity: 0.85;
   }
+
+  #urlbar #identity-box.chromeUI #identity-icon {
+    list-style-image: url("resource://pith/logo.svg");
+  }
+
+  .tab-icon-image[src^="chrome://branding/"] {
+    content: url("resource://pith/logo.svg");
+  }
+}
+
+@-moz-document url-prefix("about:") {
+  .logo,
+  .brand-logo {
+    background-image: url("resource://pith/logo.svg") !important;
+  }
+
+  img[src^="chrome://branding/"] {
+    content: url("resource://pith/logo.svg");
+  }
 }
