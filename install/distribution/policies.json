@@ -41,10 +41,6 @@
         "Value": true,
         "Status": "default"
       },
-      "sidebar.verticalTabs": {
-        "Value": true,
-        "Status": "default"
-      },
       "browser.uidensity": {
         "Value": 1,
         "Status": "default"

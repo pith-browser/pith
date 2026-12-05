@@ -1,12 +1,8 @@
 @-moz-document url-prefix("chrome://browser/content/browser.xhtml") {
-  .tabbrowser-tab[pending="true"] {
-    opacity: 0.65;
-  }
+  .tabbrowser-tab[pending="true"] { opacity: 0.65; }
 
   :root:-moz-window-inactive #navigator-toolbox,
-  :root:-moz-window-inactive #sidebar-box {
-    opacity: 0.85;
-  }
+  :root:-moz-window-inactive #sidebar-box { opacity: 0.85; }
 
   #urlbar #identity-box.chromeUI #identity-icon {
     list-style-image: url("resource://pith/logo.svg");
@@ -17,7 +13,7 @@
   }
 }
 
-@-moz-document url-prefix("about:") {
+@-moz-document url("about:newtab"), url("about:home"), url-prefix("about:preferences"), url-prefix("about:settings") {
   .logo,
   .brand-logo {
     background-image: url("resource://pith/logo.svg") !important;
@@ -25,5 +21,18 @@
 
   img[src^="chrome://branding/"] {
     content: url("resource://pith/logo.svg");
+  }
+
+  .wordmark {
+    background: none !important;
+    width: auto !important;
+    height: auto !important;
+    font-size: 0;
+  }
+
+  .wordmark::after {
+    content: "Pith";
+    font-size: 28px;
+    font-weight: 600;
   }
 }

@@ -17,5 +17,5 @@ Stay small. Delete code before adding code.
 ## Rules
 1. Prefer `policies.json` -> `defaultPref()` -> tiny CSS -> minimal JS (in that order).
 2. `autoconfig.js` must use `LF` and start with a comment. `pith.cfg` must start with a comment and wrap logic in `try/catch`.
-3. Scope `USER_SHEET` CSS inside `@-moz-document url-prefix("chrome://browser/content/browser.xhtml")`.
+3. Scope `USER_SHEET` CSS inside `@-moz-document` (`browser.xhtml` and `about:newtab`/`about:home`/`about:preferences`/`about:settings` only).
 4. Only implement the current requested stage in `SPEC.md`. Nothing extra.
