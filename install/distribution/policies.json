@@ -7,9 +7,6 @@
     "DontCheckDefaultBrowser": true,
     "OverrideFirstRunPage": "",
     "OverridePostUpdatePage": "",
-    "GenerativeAI": {
-      "Enabled": false
-    },
     "AIControls": {
       "Default": {
         "Value": "blocked"
@@ -53,7 +50,7 @@
       }
     },
     "Preferences": {
-      "toolkit.legacyUserProfileCustomizations.stylesheets": {
+      "sidebar.verticalTabs": {
         "Value": true,
         "Status": "default"
       },
@@ -66,6 +63,10 @@
         "Status": "default"
       },
       "privacy.query_stripping.enabled": {
+        "Value": true,
+        "Status": "default"
+      },
+      "privacy.query_stripping.enabled.pbmode": {
         "Value": true,
         "Status": "default"
       },

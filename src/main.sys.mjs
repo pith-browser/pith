@@ -12,16 +12,15 @@ export function initApp() {
 }
 
 export function initWindow(_win) {
-  if (sheetLoaded) {
-    return;
+  if (!sheetLoaded) {
+    const sss = Cc["@mozilla.org/content/style-sheet-service;1"].getService(
+      Ci.nsIStyleSheetService
+    );
+    const uri = Services.io.newURI("resource://pith/base.css");
+    if (!sss.sheetRegistered(uri, sss.USER_SHEET)) {
+      sss.loadAndRegisterSheet(uri, sss.USER_SHEET);
+    }
+    sheetLoaded = true;
+    console.log("[Pith] ready");
   }
-  const sss = Cc["@mozilla.org/content/style-sheet-service;1"].getService(
-    Ci.nsIStyleSheetService
-  );
-  const uri = Services.io.newURI("resource://pith/base.css");
-  if (!sss.sheetRegistered(uri, sss.USER_SHEET)) {
-    sss.loadAndRegisterSheet(uri, sss.USER_SHEET);
-  }
-  sheetLoaded = true;
-  console.log("[Pith] ready");
 }
