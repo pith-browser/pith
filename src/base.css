@@ -5,12 +5,12 @@
   :root:-moz-window-inactive #sidebar-box { opacity: 0.85; }
 
   #urlbar #identity-box.chromeUI #identity-icon {
-    list-style-image: url("resource://pith/logo.svg");
+    list-style-image: url("resource://pith/logo.svg") !important;
   }
+  #urlbar #identity-box.chromeUI #identity-icon-label { display: none !important; }
+  #urlbar #identity-box.chromeUI #identity-icon-box::after { content: "Pith"; padding-inline-start: 4px; }
 
-  .tab-icon-image[src^="chrome://branding/"] {
-    content: url("resource://pith/logo.svg");
-  }
+  .tab-icon-image[src^="chrome://branding/"] { content: url("resource://pith/logo.svg"); }
 }
 
 @-moz-document url("about:newtab"), url("about:home"), url-prefix("about:preferences"), url-prefix("about:settings") {
@@ -26,13 +26,13 @@
   .wordmark {
     background: none !important;
     width: auto !important;
-    height: auto !important;
+    line-height: 64px;
     font-size: 0;
   }
 
   .wordmark::after {
     content: "Pith";
-    font-size: 28px;
+    font-size: 32px;
     font-weight: 600;
   }
 }

@@ -4,10 +4,24 @@
     "DisableFirefoxStudies": true,
     "DisablePocket": true,
     "DisableFeedbackCommands": true,
+    "DontCheckDefaultBrowser": true,
     "OverrideFirstRunPage": "",
     "OverridePostUpdatePage": "",
     "GenerativeAI": {
       "Enabled": false
+    },
+    "AIControls": {
+      "Default": {
+        "Value": "blocked"
+      },
+      "Translations": {
+        "Value": "available"
+      }
+    },
+    "IPProtectionAvailable": false,
+    "FirefoxSuggest": {
+      "SponsoredSuggestions": false,
+      "OnlineEnabled": false
     },
     "FirefoxHome": {
       "Search": false,
@@ -15,7 +29,9 @@
       "SponsoredTopSites": false,
       "Highlights": false,
       "Pocket": false,
+      "Stories": false,
       "SponsoredPocket": false,
+      "SponsoredStories": false,
       "Snippets": false
     },
     "ExtensionSettings": {
@@ -41,16 +57,8 @@
         "Value": true,
         "Status": "default"
       },
-      "browser.uidensity": {
-        "Value": 1,
-        "Status": "default"
-      },
       "browser.startup.page": {
         "Value": 3,
-        "Status": "default"
-      },
-      "browser.ctrlTab.sortByRecentlyUsed": {
-        "Value": true,
         "Status": "default"
       },
       "dom.security.https_only_mode": {
