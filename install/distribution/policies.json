@@ -6,7 +6,13 @@
     "DontCheckDefaultBrowser": true,
     "OverrideFirstRunPage": "",
     "OverridePostUpdatePage": "",
+    "SkipTermsOfUse": true,
     "HttpsOnlyMode": "enabled",
+    "Permissions": {
+      "Notifications": {
+        "BlockNewRequests": true
+      }
+    },
     "UserMessaging": {
       "ExtensionRecommendations": false,
       "FeatureRecommendations": false,
@@ -48,34 +54,6 @@
         "private_browsing": true
       }
     },
-    "3rdparty": {
-      "Extensions": {
-        "uBlock0@raymondhill.net": {
-          "toOverwrite": {
-            "filterLists": [
-              "user-filters",
-              "ublock-filters",
-              "ublock-badware",
-              "ublock-privacy",
-              "ublock-unbreak",
-              "ublock-quick-fixes",
-              "easylist",
-              "easyprivacy",
-              "urlhaus-1",
-              "plowe-0",
-              "adguard-spyware-url",
-              "fanboy-cookiemonster",
-              "ublock-cookies-easylist",
-              "ublock-annoyances",
-              "easylist-annoyances",
-              "easylist-newsletters",
-              "easylist-notifications",
-              "fanboy-ai-suggestions"
-            ]
-          }
-        }
-      }
-    },
     "Preferences": {
       "sidebar.verticalTabs": {
         "Value": true,
@@ -107,6 +85,34 @@
       },
       "browser.tabs.closeWindowWithLastTab": {
         "Value": false,
+        "Status": "default"
+      },
+      "privacy.globalprivacycontrol.enabled": {
+        "Value": true,
+        "Status": "default"
+      },
+      "dom.security.https_only_mode_send_http_background_request": {
+        "Value": false,
+        "Status": "default"
+      },
+      "browser.safebrowsing.downloads.remote.enabled": {
+        "Value": false,
+        "Status": "default"
+      },
+      "extensions.htmlaboutaddons.recommendations.enabled": {
+        "Value": false,
+        "Status": "default"
+      },
+      "browser.discovery.enabled": {
+        "Value": false,
+        "Status": "default"
+      },
+      "sidebar.animation.enabled": {
+        "Value": false,
+        "Status": "default"
+      },
+      "browser.tabs.insertAfterCurrent": {
+        "Value": true,
         "Status": "default"
       }
     }
