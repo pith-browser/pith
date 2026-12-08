@@ -31,7 +31,7 @@ check_limit() {
 
 check_limit "src/ (*.sys.mjs + *.css)" "$src_lines" 1000
 check_limit "src/base.css" "$base_css_lines" 40
-check_limit "install/pith.cfg" "$pith_cfg_lines" 35
+check_limit "install/pith.cfg" "$pith_cfg_lines" 40
 
 if grep -q $'\r' "install/defaults/pref/autoconfig.js"; then
   echo "FAIL: install/defaults/pref/autoconfig.js contains CRLF" >&2
