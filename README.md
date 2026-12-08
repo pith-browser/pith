@@ -9,6 +9,9 @@ An invisible, keyboard-first layer for untouched stock Firefox.
 ## Custom Keys
 Set `pith.key.bind`, `pith.key.temp`, `pith.key.switch`, or `pith.key.move` in `about:config` (as strings). Format: modifiers in the order `ctrl+alt+shift+meta`, then a `KeyboardEvent.code` name (e.g. `ctrl+shift+Digit6`). `switch` and `move` use the literal `Digit` for `1-9` (e.g. `ctrl+Digit`).
 
+## Tab Unloading
+Inactive tabs in background spaces unload after `pith.unloadMinutes` (default `60`, `0` = off in `about:config`), skipping pinned, audio, Picture-in-Picture, and WebRTC tabs.
+
 ## Non-Goals
 No custom tab strips, no icon packs, no `<all_urls>` page scripts, no JS mod loader.
 

@@ -207,8 +207,7 @@ export function initWorkspaces(win) {
     win.addEventListener("unload", () => Services.prefs.removeObserver(PREF, onPref));
   }
 
-  const key = (name, def = "") =>
-    Services.prefs.getStringPref(`pith.key.${name}`, def);
+  const key = (name) => Services.prefs.getStringPref(`pith.key.${name}`, "");
 
   win.addEventListener(
     "keydown",
@@ -222,7 +221,7 @@ export function initWorkspaces(win) {
 
       let run;
       if (exact === key("bind")) run = toggleBind;
-      else if (exact === key("temp", "alt+shift+KeyT")) run = openTempTab;
+      else if (exact === key("temp")) run = openTempTab;
       else if (digit && generic === key("move")) {
         run = () => moveTab(gBrowser.selectedTab, n);
       } else if (digit && generic === key("switch")) {
