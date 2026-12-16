@@ -24,9 +24,24 @@
           };
         in {
           default = ff.overrideAttrs (old: {
+            meta = (old.meta or {}) // { mainProgram = "pith"; };
             buildCommand = old.buildCommand + ''
               ln -s ${./src} $out/lib/firefox/pith
-              ln -s $out/bin/firefox $out/bin/pith
+              mv $out/bin/firefox $out/bin/.pith-firefox
+              cat > $out/bin/pith <<EOF
+              #!/usr/bin/env bash
+              case " \$* " in
+                *" --profile "*|*" -profile "*|*" -P "*|*" -CreateProfile "*|*" -ProfileManager "*)
+                  exec $out/bin/.pith-firefox "\$@"
+                  ;;
+                *)
+                  dir="\''${XDG_DATA_HOME:-\$HOME/.local/share}/pith/profile"
+                  mkdir -p "\$dir"
+                  exec $out/bin/.pith-firefox --profile "\$dir" "\$@"
+                  ;;
+              esac
+              EOF
+              chmod +x $out/bin/pith
               cp ${desktop}/share/applications/pith.desktop $out/share/applications/
               install -Dm644 ${./src/logo.svg} $out/share/icons/hicolor/scalable/apps/pith.svg
             '';

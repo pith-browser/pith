@@ -67,18 +67,6 @@
         "Value": 3,
         "Status": "default"
       },
-      "privacy.query_stripping.enabled": {
-        "Value": true,
-        "Status": "default"
-      },
-      "privacy.query_stripping.enabled.pbmode": {
-        "Value": true,
-        "Status": "default"
-      },
-      "privacy.bounceTrackingProtection.mode": {
-        "Value": 1,
-        "Status": "default"
-      },
       "ui.key.menuAccessKeyFocuses": {
         "Value": false,
         "Status": "default"
@@ -113,6 +101,14 @@
       },
       "browser.tabs.insertAfterCurrent": {
         "Value": true,
+        "Status": "default"
+      },
+      "sidebar.verticalTabs.dragToPinPromo.dismissed": {
+        "Value": true,
+        "Status": "default"
+      },
+      "browser.toolbars.bookmarks.visibility": {
+        "Value": "never",
         "Status": "default"
       }
     }

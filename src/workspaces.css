@@ -1,11 +1,30 @@
 @-moz-document url-prefix("chrome://browser/content/browser.xhtml") {
   #pith-space {
     align-self: center;
-    margin-inline: 6px 0 !important;
-    padding: 2px 7px;
-    border-radius: 5px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    margin: 0 6px !important;
+    padding: 4px 9px;
+    border-radius: 999px;
     font-size: 11px;
     font-weight: 600;
-    background: color-mix(in srgb, currentColor 12%, transparent);
+    line-height: 1;
+    background: color-mix(in srgb, var(--identity-tab-color, currentColor) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--identity-tab-color, transparent) 30%, transparent);
+  }
+
+  #tabbrowser-tabs tab-group:has(.tabbrowser-tab):not(:has(.tabbrowser-tab:not([hidden]))) {
+    display: none !important;
+  }
+
+  :root[pith-compact]:not([customizing], [inFullscreen]) sidebar-main,
+  :root[pith-compact]:not([customizing], [inFullscreen]) #sidebar-launcher-splitter {
+    display: none !important;
+  }
+  :root[pith-compact]:not([customizing], [inFullscreen]) #navigator-toolbox:not(:focus-within, :has([open="true"])) {
+    max-height: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    border: 0 !important;
   }
 }

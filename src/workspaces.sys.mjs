@@ -1,4 +1,5 @@
 import { ContextualIdentityService } from "moz-src:///toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs";
+import { PlacesUtils } from "resource://gre/modules/PlacesUtils.sys.mjs";
 import { PrivateBrowsingUtils } from "resource://gre/modules/PrivateBrowsingUtils.sys.mjs";
 
 const KEY = "pith.space";
@@ -12,7 +13,7 @@ const temps = () => {
 const saveTemps = (s) => Services.prefs.setStringPref(TEMP_PREF, JSON.stringify([...s]));
 const inUse = (id, skip) =>
   [...Services.wm.getEnumerator("navigator:browser")].some(
-    (w) => !w.closed && w.gBrowser?.tabs.some((t) => t !== skip && Number(t.getAttribute("usercontextid")) === id)
+    (w) => w !== skip && !w.closed && w.gBrowser?.tabs.some((t) => t !== skip && Number(t.getAttribute("usercontextid")) === id)
   );
 const reap = (pred) => {
   const s = temps();
@@ -23,17 +24,34 @@ const reap = (pred) => {
   }
   saveTemps(s);
 };
-export function sweepTemps() {
-  const s = temps();
-  if (!s.size) return;
-  for (const w of Services.wm.getEnumerator("navigator:browser")) {
-    for (const t of [...(w.gBrowser?.tabs ?? [])]) {
-      if (!s.has(Number(t.getAttribute("usercontextid")))) continue;
-      if (w.gBrowser.tabs.length === 1) w.gBrowser.addTrustedTab("about:newtab");
-      w.gBrowser.removeTab(t);
-    }
+export function sweepTemps(skip) {
+  if (temps().size) reap((id) => !inUse(id, skip));
+}
+
+const ARCHIVE_PREF = "pith.archiveFolderGuid";
+let archiveTask = null;
+const archiveFolder = () => (archiveTask ??= (async () => {
+  const { bookmarks } = PlacesUtils;
+  const saved = Services.prefs.getStringPref(ARCHIVE_PREF, "");
+  if (saved && (await bookmarks.fetch(saved).catch(() => null))?.type === bookmarks.TYPE_FOLDER) return saved;
+  const hit = (await bookmarks.search({ title: "Pith Archive" })).find((b) => b.type === bookmarks.TYPE_FOLDER);
+  const { guid } = hit || await bookmarks.insert({ parentGuid: bookmarks.unfiledGuid, type: bookmarks.TYPE_FOLDER, title: "Pith Archive" });
+  Services.prefs.setStringPref(ARCHIVE_PREF, guid);
+  return guid;
+})().finally(() => { archiveTask = null; }));
+const archiveUrl = (t) => {
+  const uri = t.linkedBrowser?.currentURI;
+  let s = uri?.spec || "";
+  if (uri?.scheme === "about" && uri.filePath === "reader") {
+    try { s = new URL(s).searchParams.get("url") || ""; } catch { return ""; }
   }
-  reap(() => true);
+  return /^https?:\/\//i.test(s) ? s : "";
+};
+const unsaved = (t) => Boolean(t.linkedPanel && (t.linkedBrowser?.browsingContext?.getAllBrowsingContextsInSubtree?.() ?? [t.linkedBrowser?.browsingContext]).some((c) => c?.currentWindowGlobal?.hasBeforeUnload));
+async function saveArchive(parentGuid, url, title) {
+  let seen = false;
+  await PlacesUtils.bookmarks.fetch({ url }, (b) => { if (b.parentGuid === parentGuid) seen = true; });
+  if (!seen) await PlacesUtils.bookmarks.insert({ parentGuid, index: 0, url, title });
 }
 
 function spaceOf(SessionStore, tab) {
@@ -78,10 +96,19 @@ export function initWorkspaces(win) {
     };
   }
 
-  const badge = document.createXULElement("label");
+  const badge = document.createElementNS("http://www.w3.org/1999/xhtml", "span");
   badge.id = "pith-space";
-  const navBar = document.getElementById("nav-bar");
-  if (navBar) navBar.prepend(badge);
+  badge.setAttribute("overflows", "false");
+  const placeBadge = () => {
+    const anchor =
+      document.getElementById("stop-reload-button") ||
+      document.getElementById("forward-button") ||
+      document.getElementById("back-button");
+    if (anchor) anchor.after(badge);
+    else document.getElementById("nav-bar")?.prepend(badge);
+  };
+  placeBadge();
+  win.addEventListener("aftercustomization", placeBadge);
 
   function sync(target = activeSpace(SessionStore, win)) {
     for (const tab of gBrowser.tabs) {
@@ -91,7 +118,9 @@ export function initWorkspaces(win) {
     }
     document.documentElement.dataset.pithSpace = target;
     const uci = isPrivate ? 0 : boundContainer(target);
-    badge.value = uci
+    const id = uci ? ContextualIdentityService.getPublicIdentityFromId(uci) : null;
+    badge.className = id ? `identity-color-${id.color}` : "";
+    badge.textContent = uci
       ? `${target} · ${ContextualIdentityService.getUserContextLabel(uci)}`
       : target;
   }
@@ -116,6 +145,33 @@ export function initWorkspaces(win) {
     s.add(userContextId);
     saveTemps(s);
     gBrowser.selectedTab = gBrowser.addTrustedTab("about:newtab", { userContextId });
+    win.gURLBar.focus();
+  }
+
+  function pickTab(space, exclude) {
+    return (
+      gBrowser.tabs.find(
+        (t) =>
+          t !== exclude &&
+          !t.pinned &&
+          !t.group?.collapsed &&
+          spaceOf(SessionStore, t) === space
+      ) ||
+      gBrowser.tabs.find(
+        (t) => t !== exclude && !t.pinned && spaceOf(SessionStore, t) === space
+      )
+    );
+  }
+
+  function leaveSelected(tab, cur) {
+    if (tab !== gBrowser.selectedTab) return;
+    let fallback = pickTab(cur, tab);
+    if (!fallback) {
+      fallback = gBrowser.addTrustedTab("about:newtab");
+      SessionStore.setCustomTabValue(fallback, KEY, cur);
+    }
+    gBrowser.showTab(fallback);
+    gBrowser.selectedTab = fallback;
   }
 
   function switchSpace(target) {
@@ -132,13 +188,12 @@ export function initWorkspaces(win) {
         !next.parentNode ||
         spaceOf(SessionStore, next) !== target
       ) {
-        next = gBrowser.tabs.find(
-          (t) => !t.pinned && spaceOf(SessionStore, t) === target
-        );
+        next = pickTab(target);
       }
 
       SessionStore.setCustomWindowValue(win, KEY, target);
-      if (!next) {
+      const isNew = !next;
+      if (isNew) {
         next = gBrowser.addTrustedTab("about:newtab");
         SessionStore.setCustomTabValue(next, KEY, target);
       }
@@ -146,6 +201,7 @@ export function initWorkspaces(win) {
       gBrowser.showTab(next);
       gBrowser.selectedTab = next;
       sync(target);
+      if (isNew) win.gURLBar.focus();
     } finally {
       switching = false;
     }
@@ -154,17 +210,8 @@ export function initWorkspaces(win) {
   function moveTab(tab, target) {
     if (!tab || tab.pinned || spaceOf(SessionStore, tab) === target) return;
     const cur = activeSpace(SessionStore, win);
-    if (tab === gBrowser.selectedTab) {
-      let fallback = gBrowser.tabs.find(
-        (t) => t !== tab && !t.pinned && spaceOf(SessionStore, t) === cur
-      );
-      if (!fallback) {
-        fallback = gBrowser.addTrustedTab("about:newtab");
-        SessionStore.setCustomTabValue(fallback, KEY, cur);
-      }
-      gBrowser.showTab(fallback);
-      gBrowser.selectedTab = fallback;
-    }
+    leaveSelected(tab, cur);
+    if (tab.group) gBrowser.ungroupTab(tab);
     SessionStore.setCustomTabValue(tab, KEY, target);
     if (target !== cur) gBrowser.hideTab(tab);
   }
@@ -177,7 +224,25 @@ export function initWorkspaces(win) {
     }
   });
 
+  tc.addEventListener("TabUnpinned", (e) => {
+    SessionStore.setCustomTabValue(e.target, KEY, activeSpace(SessionStore, win));
+  });
+
+  tc.addEventListener("TabGrouped", (e) => {
+    const tab = e.detail;
+    const peer = e.target.tabs?.find((t) => t !== tab);
+    if (!tab || tab.pinned || !peer) return;
+    const target = spaceOf(SessionStore, peer);
+    if (spaceOf(SessionStore, tab) === target) return;
+    const cur = activeSpace(SessionStore, win);
+    if (target !== cur) leaveSelected(tab, cur);
+    SessionStore.setCustomTabValue(tab, KEY, target);
+    if (target !== cur) gBrowser.hideTab(tab);
+    else gBrowser.showTab(tab);
+  });
+
   tc.addEventListener("TabClose", (e) => {
+    if (e.detail?.adoptedBy) return;
     const id = Number(e.target.getAttribute("usercontextid"));
     if (id && temps().has(id) && !inUse(id, e.target)) reap((x) => x === id);
   });
@@ -200,6 +265,14 @@ export function initWorkspaces(win) {
   });
 
   win.addEventListener("SSWindowRestored", () => sync());
+  win.addEventListener("unload", () => {
+    if (
+      !Services.startup.shuttingDown &&
+      [...Services.wm.getEnumerator("navigator:browser")].some((w) => w !== win && !w.closed)
+    ) {
+      sweepTemps(win);
+    }
+  });
 
   if (!isPrivate) {
     const onPref = () => sync();
@@ -222,6 +295,7 @@ export function initWorkspaces(win) {
       let run;
       if (exact === key("bind")) run = toggleBind;
       else if (exact === key("temp")) run = openTempTab;
+      else if (exact === key("compact")) run = () => document.documentElement.toggleAttribute("pith-compact");
       else if (digit && generic === key("move")) {
         run = () => moveTab(gBrowser.selectedTab, n);
       } else if (digit && generic === key("switch")) {
@@ -236,28 +310,45 @@ export function initWorkspaces(win) {
     true
   );
 
-  let unloading = false;
-  const unloadTimer = win.setInterval(async () => {
+  let ready = !SessionStore.promiseAllWindowsRestored, sweeping = false;
+  SessionStore.promiseAllWindowsRestored?.then(() => { ready = true; });
+  const sweepTimer = win.setInterval(async () => {
     const mins = Services.prefs.getIntPref("pith.unloadMinutes", 0);
-    if (mins <= 0 || unloading) return;
-    unloading = true;
+    const hrs = isPrivate ? 0 : Services.prefs.getIntPref("pith.archiveHours", 0);
+    if (!ready || sweeping || win.closed || (mins <= 0 && hrs <= 0)) return;
+    sweeping = true;
     try {
-      const cur = activeSpace(SessionStore, win);
-      const cutoff = Date.now() - mins * 60_000;
+      const now = Date.now(), uCut = mins > 0 ? now - mins * 60_000 : 0, aCut = hrs > 0 ? now - hrs * 3_600_000 : 0;
       const busy = (t) =>
-        t.pinned || t.selected || t.pending || t.closing || !t.parentNode ||
+        t.pinned || t.selected || t.multiselected || t.closing || !t.parentNode ||
         t.soundPlaying || t.hasAttribute("pictureinpicture") || t.hasAttribute("sharing");
+      const ok = (t) => !win.closed && !busy(t);
+      let folder = null;
       for (const t of [...gBrowser.tabs]) {
         if (win.closed) return;
-        if (busy(t) || spaceOf(SessionStore, t) === cur || t.lastAccessed > cutoff) continue;
-        try {
-          await gBrowser.prepareDiscardBrowser(t);
-          if (!win.closed && !busy(t)) gBrowser.discardBrowser(t);
-        } catch {}
+        if (!ok(t) || !t.lastAccessed) continue;
+        if (aCut && t.lastAccessed <= aCut) {
+          const url = archiveUrl(t);
+          if (url && !unsaved(t)) {
+            try {
+              folder ??= await archiveFolder();
+              if (!ok(t) || archiveUrl(t) !== url || unsaved(t)) continue;
+              await saveArchive(folder, url, (t.label || url).trim());
+              if (ok(t) && archiveUrl(t) === url && !unsaved(t)) gBrowser.removeTab(t, { animate: false });
+            } catch (err) { Cu.reportError(err); }
+            continue;
+          }
+        }
+        if (uCut && t.linkedPanel && !t.pending && t.lastAccessed <= uCut) {
+          try {
+            await gBrowser.prepareDiscardBrowser(t);
+            if (ok(t) && t.linkedPanel && !t.pending) gBrowser.discardBrowser(t);
+          } catch {}
+        }
       }
-    } finally { unloading = false; }
+    } finally { sweeping = false; }
   }, 60_000);
-  win.addEventListener("unload", () => win.clearInterval(unloadTimer));
+  win.addEventListener("unload", () => win.clearInterval(sweepTimer));
 
   sync();
 }
