@@ -207,13 +207,18 @@ export function initWorkspaces(win) {
     }
   }
 
-  function moveTab(tab, target) {
-    if (!tab || tab.pinned || spaceOf(SessionStore, tab) === target) return;
+  function moveTabs(target) {
     const cur = activeSpace(SessionStore, win);
-    leaveSelected(tab, cur);
-    if (tab.group) gBrowser.ungroupTab(tab);
-    SessionStore.setCustomTabValue(tab, KEY, target);
-    if (target !== cur) gBrowser.hideTab(tab);
+    const raw = gBrowser.selectedTabs?.length ? [...gBrowser.selectedTabs] : [gBrowser.selectedTab];
+    const tabs = raw.filter((t) => t && !t.pinned && spaceOf(SessionStore, t) !== target);
+    if (!tabs.length) return;
+    for (const t of tabs) {
+      if (t.group) gBrowser.ungroupTab(t);
+      SessionStore.setCustomTabValue(t, KEY, target);
+    }
+    if (tabs.includes(gBrowser.selectedTab)) leaveSelected(gBrowser.selectedTab, cur);
+    gBrowser.clearMultiSelectedTabs?.();
+    if (target !== cur) for (const t of tabs) gBrowser.hideTab(t);
   }
 
   const tc = gBrowser.tabContainer;
@@ -297,7 +302,7 @@ export function initWorkspaces(win) {
       else if (exact === key("temp")) run = openTempTab;
       else if (exact === key("compact")) run = () => document.documentElement.toggleAttribute("pith-compact");
       else if (digit && generic === key("move")) {
-        run = () => moveTab(gBrowser.selectedTab, n);
+        run = () => moveTabs(n);
       } else if (digit && generic === key("switch")) {
         run = () => switchSpace(n);
       }
